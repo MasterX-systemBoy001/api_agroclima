@@ -3,6 +3,7 @@ import hashlib
 import json
 
 from datetime import datetime
+from copy import deepcopy
 
 
 
@@ -36,7 +37,7 @@ class BloqueTelemetria:
 
             "hash_anterior": self.hash_anterior
 
-        }, sort_keys=True)
+        }, sort_keys=True, ensure_ascii=False)
 
         return hashlib.sha256(contenido.encode("utf-8")).hexdigest()
 
@@ -68,12 +69,13 @@ class CadenaTrazabilidad:
     def registrar_bloque(self, datos_lectura):
 
         ultimo_bloque = self.cadena[-1]
+        datos_copia = deepcopy(datos_lectura)
 
         nuevo_bloque = BloqueTelemetria(
 
             indice=len(self.cadena),
 
-            datos_lectura=datos_lectura,
+            datos_lectura=datos_copia,
 
             hash_anterior=ultimo_bloque.hash_actual
 
@@ -85,6 +87,11 @@ class CadenaTrazabilidad:
 
 
     def verificar_integridad(self):
+        genesis = self.cadena[0]
+        if genesis.indice != 0 or genesis.hash_anterior != "0" * 64:
+            return False, "El bloque Genesis ha sido alterado"
+        if genesis.hash_actual != genesis.calcular_hash():
+            return False, "Alteracion detectada en el bloque Genesis"
 
         for i in range(1, len(self.cadena)):
 

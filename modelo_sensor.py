@@ -14,6 +14,8 @@ class LecturaSensor:
         self.valor_humedad = float(valor_humedad)
         if not math.isfinite(self.valor_temperatura) or not math.isfinite(self.valor_humedad):
             raise ValueError("Los valores del sensor deben ser finitos")
+        if not 0.0 <= self.valor_humedad <= 100.0:
+            raise ValueError("La humedad debe estar entre 0 y 100")
 
         self.estado_conservacion = self.evaluar_cadena_frio()
 

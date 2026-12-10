@@ -53,8 +53,11 @@ def consultar_telemetria():
 def registrar_telemetria():
     datos = request.get_json(silent=True)
 
-    if not datos or 'temperatura' not in datos or 'humedad' not in datos:
-
+    if not request.is_json:
+        return jsonify({"error": "El cuerpo debe usar formato JSON"}), 415
+    if not isinstance(datos, dict):
+        return jsonify({"error": "Formato JSON invalido"}), 400
+    if 'temperatura' not in datos or 'humedad' not in datos:
         return jsonify({"error": "Datos incompletos"}), 400
 
 
@@ -155,6 +158,10 @@ def auditar_blockchain():
 
 if __name__ == '__main__':
 
-    puerto = int(os.environ.get("PORT", os.environ.get("PUERTO_LOCAL", 5000)))
+    valor_puerto = os.environ.get("PORT", os.environ.get("PUERTO_LOCAL", "5000"))
+    try:
+        puerto = int(valor_puerto)
+    except (TypeError, ValueError):
+        puerto = 5000
 
     servidor_web.run(host='0.0.0.0', port=puerto, debug=True)

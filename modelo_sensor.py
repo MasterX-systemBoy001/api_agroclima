@@ -1,8 +1,20 @@
+import math
+
+
 class LecturaSensor:
     def __init__(self, identificador_lote, valor_temperatura, valor_humedad):
-        self.identificador_lote = str(identificador_lote)
+        if isinstance(valor_temperatura, bool) or isinstance(valor_humedad, bool):
+            raise TypeError("Los valores del sensor deben ser numericos")
+
+        self.identificador_lote = str(identificador_lote).strip()
+        if not self.identificador_lote:
+            raise ValueError("El identificador del lote no puede estar vacio")
+
         self.valor_temperatura = float(valor_temperatura)
         self.valor_humedad = float(valor_humedad)
+        if not math.isfinite(self.valor_temperatura) or not math.isfinite(self.valor_humedad):
+            raise ValueError("Los valores del sensor deben ser finitos")
+
         self.estado_conservacion = self.evaluar_cadena_frio()
 
     def evaluar_cadena_frio(self):

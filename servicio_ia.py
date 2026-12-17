@@ -23,7 +23,7 @@ def generar_recomendacion_agronomica(lote, temperatura, humedad, estado_alerta):
         )
 
         respuesta = cliente_ia.models.generate_content(
-            model=os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
+            model=os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite"),
             contents=prompt
         )
         texto = getattr(respuesta, "text", None)
